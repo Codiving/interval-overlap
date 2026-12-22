@@ -88,3 +88,14 @@ O(n) to copy the output. No pairwise overlap graph is stored.
 - Connected-query results now use insertion order rather than traversal order.
 - Numeric and date range-query bounds are checked against the collection type.
 - `findOverlappingIntervals` still includes indirect connections and the interval itself.
+
+## Development
+
+```sh
+npm ci
+npm run check
+```
+
+The checks run TypeScript validation (including API type assertions), Jest, and
+CJS/ESM/declaration builds. Seeded mutation tests compare numeric and Date
+collections with a separate pairwise connectivity model.
