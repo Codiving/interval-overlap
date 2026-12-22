@@ -1,120 +1,90 @@
 # IntervalOverlap
 
-A class for efficiently managing and analyzing intervals, including detecting overlaps and grouping connected intervals.
+Store numeric or date intervals, query overlaps, and group intervals connected
+through direct or indirect overlaps.
 
-## Installation
-
-Package manager
-
-Using npm:  
-`npm install interval-overlap`
-
-Using yarn:  
-`yarn add interval-overlap`
-
-Using pnpm:  
-`pnpm add interval-overlap`
-
-## Features
-
-```typescript
-const intervalOverlap = new IntervalOverlap([]);
+```sh
+npm install interval-overlap
 ```
 
-`intervalOverlap.addInterval`  
-Add interval
+```ts
+import { IntervalOverlap } from "interval-overlap";
 
-`intervalOverlap.updateInterval`  
-Update interval
+const intervals = new IntervalOverlap([
+  { id: "a", begin: 0, end: 2 },
+  { id: "b", begin: 1, end: 4 },
+  { id: "c", begin: 3, end: 5 },
+  { id: "d", begin: 5, end: 6 },
+]);
 
-`intervalOverlap.removeInterval`  
-Remove interval
-
-`intervalOverlap.findOverlappingIntervals`  
-Find intervals that overlap with a specific interval
-
-`intervalOverlap.findIntervalsInRange`  
-Find intervals that overlap with a specific range
-
-`intervalOverlap.getIntervalGroups`  
-Group intervals that are directly or indirectly overlapping
-
-## Example
-
-```typescript
-const intervals = [
-  { begin: 1, end: 2, id: "interval-1" },
-  { begin: 1, end: 3, id: "interval-2" },
-  { begin: 1, end: 6, id: "interval-3" },
-  { begin: 6, end: 8, id: "interval-4" },
-  { begin: 8, end: 10, id: "interval-5" }
-];
-
-const intervalOverlap = new IntervalOverlap(intervals);
-
-// Find intervals that overlap with a specific interval
-const overlappingIntervals =
-  intervalOverlap.findOverlappingIntervals("interval-1");
-console.log(overlappingIntervals);
-// [
-//   {
-//     begin: 1, end: 2, id: "interval-1"
-//   },
-//   {
-//     begin: 1, end: 3, id: "interval-2"
-//   },
-//   {
-//     begin: 1, end: 6, id: "interval-3"
-//   }
-// ];
-
-// Find intervals that overlap with a specific range
-const intervalsInRange = intervalOverlap.findIntervalsInRange(2, 7);
-console.log(intervalsInRange);
-// [
-//   {
-//     begin: 1, end: 3, id: "interval-2"
-//   },
-//   {
-//     begin: 1, end: 6, id: "interval-3"
-//   },
-//   {
-//     begin: 6, end: 8, id: "interval-4"
-//   }
-// ];
-
-// Group intervals that are directly or indirectly overlapping
-const overlappingGroups = intervalOverlap.getIntervalGroups();
-console.log(overlappingGroups);
-// [
-//   [
-//     {
-//       begin: 1, end: 2, id: "interval-1"
-//     },
-//     {
-//       begin: 1, end: 3, id: "interval-2"
-//     },
-//     {
-//       begin: 1, end: 6, id: "interval-3"
-//     }
-//   ],
-//   [
-//     {
-//       begin: 6, end: 8, id: "interval-4"
-//     }
-//   ],
-//   [
-//     {
-//       begin: 8, end: 10, id: "interval-5"
-//     }
-//   ]
-// ];
+intervals.findIntervalsInRange(0, 2).map(x => x.id); // ["a", "b"]
+intervals.findConnectedIntervals("a").map(x => x.id); // ["a", "b", "c"]
+intervals.getIntervalGroups().map(group => group.map(x => x.id));
+// [["a", "b", "c"], ["d"]]
 ```
 
-## Interval bounds
+## Bounds and IDs
 
-Intervals and query ranges use `[begin, end)` bounds. Touching endpoints do not
-count as an overlap. `begin` must be strictly less than `end`; empty and reversed
-ranges are rejected. Numeric endpoints must be finite, and dates must be valid.
-All endpoints in a collection and its queries must use the same type.
-Interval IDs must be strings; the empty string is supported.
+Intervals and query ranges use half-open bounds: `[begin, end)`. Touching
+endpoints do not overlap. `begin` must be strictly less than `end`; empty and
+reversed ranges throw `RangeError`. Numeric endpoints must be finite, and dates
+must be valid.
+
+Both endpoints must use the same type, and all intervals and queries in a
+nonempty collection must match that type. Type mismatches throw `TypeError`.
+For an empty date collection, use `new IntervalOverlap<Date>([])`.
+
+IDs must be strings; the empty string and names such as `__proto__` are supported.
+Duplicate IDs throw in both the constructor and `addInterval`.
+
+## Methods
+
+| Method | Behavior |
+| --- | --- |
+| `addInterval(interval)` | Add a new interval. Throw if the ID already exists. |
+| `updateInterval(interval)` | Replace an existing interval by ID. Throw if missing. |
+| `removeInterval(id)` | Remove an interval. Throw if missing. |
+| `findIntervalsInRange(begin, end)` | Return intervals directly overlapping the query range. Bounds use the collection's generic type. |
+| `findConnectedIntervals(id)` | Return the entire connected group, including the requested interval. Throw if missing. |
+| `findOverlappingIntervals(id)` | Alias for `findConnectedIntervals`, kept for existing callers. |
+| `getIntervalGroups()` | Return every connected group, including isolated intervals. |
+| `values()` | Return every stored interval. |
+
+All results use insertion order. Updates keep an interval's position; removing
+and adding it again places it last. Groups are ordered by their first member's
+insertion position.
+
+## Ownership and additional fields
+
+Inputs and query results are copied, including `Date` endpoints. Editing their
+IDs or endpoints does not change the collection. Use `updateInterval` to change
+a stored interval. Additional fields are preserved with a shallow copy: nested
+application objects retain their original references.
+
+```ts
+const appointments = new IntervalOverlap<Date, { label: string }>([]);
+appointments.addInterval({
+  id: "meeting",
+  begin: new Date("2026-12-22T09:00:00Z"),
+  end: new Date("2026-12-22T10:00:00Z"),
+  label: "Planning",
+});
+```
+
+## Performance
+
+Construction takes O(n). Adding, updating, and removing an interval take O(1)
+expected time and invalidate cached groups. A range query takes O(n).
+
+The first connected-group query after a change sorts and scans the intervals in
+O(n log n), using O(n) space. Later connected-group queries reuse that result:
+`findConnectedIntervals` scans up to O(n) members, and `getIntervalGroups` takes
+O(n) to copy the output. No pairwise overlap graph is stored.
+
+## Changes from 0.0.3
+
+- Invalid bounds and mixed endpoint types now throw.
+- Duplicate constructor IDs now throw instead of overwriting earlier entries.
+- Connected-query results now use insertion order rather than traversal order.
+- Numeric and date range-query bounds are checked against the collection type.
+- `findOverlappingIntervals` still includes indirect connections and the interval itself.

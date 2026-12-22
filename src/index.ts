@@ -10,8 +10,10 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
   private intervals: Map<string, Interval<T, Extra>> = new Map();
   private groups: Interval<T, Extra>[][] | undefined;
 
+  constructor(initialIntervals: []);
+  constructor(initialIntervals: Interval<T, Extra>[]);
   constructor(initialIntervals: Interval<T, Extra>[]) {
-    initialIntervals.forEach((interval) => this.addOrUpdateInterval(interval));
+    initialIntervals.forEach((interval) => this.addInterval(interval));
   }
 
   private copyInterval(interval: Interval<T, Extra>): Interval<T, Extra> {
@@ -80,7 +82,8 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
     return !(a.end <= b.begin || b.end <= a.begin);
   }
 
-  findOverlappingIntervals(start: string): Interval<T, Extra>[] {
+  /** Returns the full connected group, including the requested interval. */
+  findConnectedIntervals(start: string): Interval<T, Extra>[] {
     if (!this.intervals.has(start)) {
       throw new Error(`Interval with id "${start}" does not exist.`);
     }
@@ -88,9 +91,13 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
     return group.map((interval) => this.copyInterval(interval));
   }
 
-  findIntervalsInRange(begin: Date, end: Date): Interval<T, Extra>[];
-  findIntervalsInRange(begin: number, end: number): Interval<T, Extra>[];
-  findIntervalsInRange(begin: number | Date, end: number | Date): Interval<T, Extra>[] {
+  /** Alias for findConnectedIntervals, retained for existing callers. */
+  findOverlappingIntervals(start: string): Interval<T, Extra>[] {
+    return this.findConnectedIntervals(start);
+  }
+
+  /** Returns only intervals that directly overlap the half-open query range. */
+  findIntervalsInRange(begin: T, end: T): Interval<T, Extra>[] {
     this.validateBounds(begin, end);
     const result: Interval<T, Extra>[] = [];
     for (const interval of this.intervals.values()) {
