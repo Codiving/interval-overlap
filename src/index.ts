@@ -72,7 +72,7 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
 
     while (queue.length > 0) {
       const current = queue.shift();
-      if (current) {
+      if (current !== undefined) {
         const interval = this.intervals.get(current);
         if (!interval) {
           throw Error(`Interval with id "${current}" does not exist.`);
@@ -127,7 +127,7 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
 
     while (queue.length > 0) {
       const current = queue.shift();
-      if (current && tempGraph[current]) {
+      if (current !== undefined && tempGraph[current]) {
         const interval = this.intervals.get(current);
         if (!interval) {
           throw Error(`Interval with id "${current}" does not exist.`);
@@ -152,7 +152,7 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
 
     while (queue.length > 0) {
       const current = queue.shift();
-      if (current) {
+      if (current !== undefined) {
         for (const neighbor of this.graph[current]) {
           if (!visited.has(neighbor)) {
             visited.add(neighbor);
@@ -171,7 +171,7 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
 
     while (allIds.size > 0) {
       const id = allIds.values().next().value;
-      if (id) {
+      if (id !== undefined) {
         const connectedIds = this.getConnectedIntervals(id);
         const group: Interval<T, Extra>[] = [];
 
