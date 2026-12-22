@@ -16,8 +16,20 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
     initialIntervals.forEach((interval) => this.addOrUpdateInterval(interval));
   }
 
+  private copyInterval(interval: Interval<T, Extra>): Interval<T, Extra> {
+    return {
+      ...interval,
+      begin: (interval.begin instanceof Date
+        ? new Date(interval.begin.getTime())
+        : interval.begin) as T,
+      end: (interval.end instanceof Date
+        ? new Date(interval.end.getTime())
+        : interval.end) as T,
+    };
+  }
+
   private addOrUpdateInterval(interval: Interval<T, Extra>): void {
-    this.intervals.set(interval.id, interval);
+    this.intervals.set(interval.id, this.copyInterval(interval));
     this.updateGraph();
   }
 
@@ -88,7 +100,7 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
       }
     }
 
-    return Array.from(result);
+    return Array.from(result, (interval) => this.copyInterval(interval));
   }
 
   findIntervalsInRange(begin: Date, end: Date): Interval<T, Extra>[];
@@ -143,7 +155,7 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
       }
     }
 
-    return Array.from(result);
+    return Array.from(result, (interval) => this.copyInterval(interval));
   }
 
   private getConnectedIntervals(startId: string): Set<string> {
@@ -181,7 +193,7 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
             throw Error(`Interval with id "${connectedId}" does not exist.`);
           }
 
-          group.push(interval);
+          group.push(this.copyInterval(interval));
           allIds.delete(connectedId);
         });
 
@@ -193,6 +205,6 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
   }
 
   values(): Interval<T, Extra>[] {
-    return Array.from(this.intervals.values());
+    return Array.from(this.intervals.values(), (interval) => this.copyInterval(interval));
   }
 }
