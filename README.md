@@ -1,5 +1,7 @@
 # IntervalOverlap
 
+**English** | [한국어](./README.ko.md)
+
 Store numeric or date intervals, query overlaps, and group intervals connected
 through direct or indirect overlaps.
 
