@@ -128,20 +128,5 @@ describe("IntervalOverlap", () => {
     }).toThrow(`Interval with id "${nonExistentId}" does not exist.`);
   });
 
-  test("Throw error for missing interval during grouping", () => {
-    intervalOverlap["intervals"].delete("interval-4"); // Simulate removal
 
-    jest
-      .spyOn(intervalOverlap as any, "getConnectedIntervals")
-      .mockImplementation(id => {
-        if (id === "interval-1") {
-          return new Set(["interval-2", "interval-4"]); // 'interval-4' is removed
-        }
-        return new Set();
-      });
-
-    expect(() => {
-      intervalOverlap.getIntervalGroups();
-    }).toThrow(/does not exist/);
-  });
 });

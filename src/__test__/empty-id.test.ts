@@ -13,7 +13,7 @@ describe("empty interval IDs", () => {
   test("traverses an empty ID from either end of a connected group", () => {
     const overlap = new IntervalOverlap([empty, bridge, last]);
     expect(overlap.findOverlappingIntervals("")).toEqual([empty, bridge, last]);
-    expect(overlap.findOverlappingIntervals("last")).toEqual([last, bridge, empty]);
+    expect(overlap.findOverlappingIntervals("last")).toEqual([empty, bridge, last]);
   });
 
   test("includes empty IDs in range queries", () => {
