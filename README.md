@@ -110,3 +110,11 @@ console.log(overlappingGroups);
 //   ]
 // ];
 ```
+
+## Interval bounds
+
+Intervals and query ranges use `[begin, end)` bounds. Touching endpoints do not
+count as an overlap. `begin` must be strictly less than `end`; empty and reversed
+ranges are rejected. Numeric endpoints must be finite, and dates must be valid.
+All endpoints in a collection and its queries must use the same type.
+Interval IDs must be strings; the empty string is supported.

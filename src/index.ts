@@ -26,7 +26,31 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
     };
   }
 
+  private validateBounds(begin: number | Date, end: number | Date): void {
+    const isDate = begin instanceof Date;
+    if ((!isDate && typeof begin !== "number") ||
+        (isDate ? !(end instanceof Date) : typeof end !== "number")) {
+      throw new TypeError("Interval endpoints must both be numbers or both be Dates.");
+    }
+    const start = begin.valueOf();
+    const finish = end.valueOf();
+    if (!Number.isFinite(start) || !Number.isFinite(finish)) {
+      throw new RangeError("Interval endpoints must be finite numbers or valid Dates.");
+    }
+    if (start >= finish) {
+      throw new RangeError("Interval begin must be less than end.");
+    }
+    const first = this.intervals.values().next().value;
+    if (first !== undefined && (first.begin instanceof Date) !== isDate) {
+      throw new TypeError("Interval endpoints must match the collection's endpoint type.");
+    }
+  }
+
   private addOrUpdateInterval(interval: Interval<T, Extra>): void {
+    if (typeof interval.id !== "string") {
+      throw new TypeError("Interval id must be a string.");
+    }
+    this.validateBounds(interval.begin, interval.end);
     this.intervals.set(interval.id, this.copyInterval(interval));
     this.groups = undefined;
   }
@@ -67,6 +91,7 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
   findIntervalsInRange(begin: Date, end: Date): Interval<T, Extra>[];
   findIntervalsInRange(begin: number, end: number): Interval<T, Extra>[];
   findIntervalsInRange(begin: number | Date, end: number | Date): Interval<T, Extra>[] {
+    this.validateBounds(begin, end);
     const result: Interval<T, Extra>[] = [];
     for (const interval of this.intervals.values()) {
       if (this.isOverlapping(interval, { begin, end })) {
