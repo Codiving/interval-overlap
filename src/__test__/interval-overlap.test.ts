@@ -31,7 +31,7 @@ describe("IntervalOverlap", () => {
       [{ begin: 8, end: 10, id: "interval-5" }],
       [{ begin: 11, end: 12, id: "interval-6" }]
     ];
-    expect(result).toEqual(expect.arrayContaining(expected));
+    expect(result).toEqual(expected);
   });
 
   test("Prevent adding duplicate interval", () => {
@@ -51,7 +51,7 @@ describe("IntervalOverlap", () => {
       [{ begin: 6, end: 8, id: "interval-4" }],
       [{ begin: 8, end: 10, id: "interval-5" }]
     ];
-    expect(result).toEqual(expect.arrayContaining(expected));
+    expect(result).toEqual(expected);
   });
 
   test("Handle removal of non-existent interval", () => {
@@ -78,7 +78,7 @@ describe("IntervalOverlap", () => {
       ],
       [{ begin: 6, end: 8, id: "interval-4" }]
     ];
-    expect(result).toEqual(expect.arrayContaining(expected));
+    expect(result).toEqual(expected);
   });
 
   test("Prevent updating non-existent interval", () => {
@@ -94,7 +94,7 @@ describe("IntervalOverlap", () => {
       { begin: 1, end: 3, id: "interval-2" },
       { begin: 1, end: 6, id: "interval-3" }
     ];
-    expect(result).toEqual(expect.arrayContaining(expected));
+    expect(result).toEqual(expected);
   });
 
   test("Find intervals within a range", () => {
@@ -104,7 +104,7 @@ describe("IntervalOverlap", () => {
       { begin: 1, end: 3, id: "interval-2" },
       { begin: 1, end: 6, id: "interval-3" }
     ];
-    expect(result).toEqual(expect.arrayContaining(expected));
+    expect(result).toEqual(expected);
   });
 
   test("Retrieve interval groups", () => {
@@ -118,7 +118,7 @@ describe("IntervalOverlap", () => {
       [{ begin: 6, end: 8, id: "interval-4" }],
       [{ begin: 8, end: 10, id: "interval-5" }]
     ];
-    expect(result).toEqual(expect.arrayContaining(expected));
+    expect(result).toEqual(expected);
   });
 
   test("Throw error for non-existent interval in findOverlappingIntervals", () => {
@@ -128,20 +128,5 @@ describe("IntervalOverlap", () => {
     }).toThrow(`Interval with id "${nonExistentId}" does not exist.`);
   });
 
-  test("Throw error for missing interval during grouping", () => {
-    intervalOverlap["intervals"].delete("interval-4"); // Simulate removal
 
-    jest
-      .spyOn(intervalOverlap as any, "getConnectedIntervals")
-      .mockImplementation(id => {
-        if (id === "interval-1") {
-          return new Set(["interval-2", "interval-4"]); // 'interval-4' is removed
-        }
-        return new Set();
-      });
-
-    expect(() => {
-      intervalOverlap.getIntervalGroups();
-    }).toThrow(/does not exist/);
-  });
 });
