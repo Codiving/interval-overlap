@@ -1,19 +1,28 @@
 {
   "name": "interval-overlap",
-  "version": "0.0.3",
+  "version": "0.1.0",
   "description": "A class for efficiently managing and analyzing intervals, including detecting overlaps and grouping connected intervals.",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "README.ko.md",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "build": "tsup",
     "test": "jest --runInBand",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "check:package": "node scripts/check-package.mjs",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Codiving/interval-overlap"
+    "url": "git+https://github.com/Codiving/interval-overlap.git"
   },
   "keywords": [
     "interval",

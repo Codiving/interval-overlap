@@ -67,7 +67,7 @@ appointments.addInterval({
 
 데이터 변경 후 처음 연결 그룹을 조회할 때 구간을 정렬하고 순회하므로 O(n log n)의 시간과 O(n)의 공간을 사용합니다. 이후에는 계산한 그룹을 재사용합니다. `findConnectedIntervals`는 최대 O(n)개의 구간을 확인하고, `getIntervalGroups`는 결과 복사에 O(n)이 걸립니다. 구간 쌍마다 겹침을 기록하는 그래프는 저장하지 않습니다.
 
-## 0.0.3 대비 변경 사항
+## 0.1.0 변경 사항
 
 - 유효하지 않은 경계값과 혼합된 경계 타입은 예외를 던집니다.
 - 생성자의 중복 ID는 이전 값을 덮어쓰는 대신 예외를 던집니다.
@@ -75,11 +75,16 @@ appointments.addInterval({
 - 숫자·날짜 범위 조회 인자의 타입을 컬렉션 타입에 맞게 검사합니다.
 - `findOverlappingIntervals`는 기존과 같이 간접 연결과 자기 자신을 포함합니다.
 
+릴리스 내역은 [변경 기록](./CHANGELOG.md)에서도 확인할 수 있습니다.
+
 ## 개발
 
 ```sh
 npm ci
 npm run check
+npm run check:package
 ```
 
 API 타입 검증을 포함한 TypeScript 검사, Jest 테스트, CJS·ESM·타입 선언 파일 빌드를 실행합니다. 고정 시드를 사용하는 테스트에서는 구간을 추가·수정·삭제하며 숫자·날짜 컬렉션의 결과를 별도의 구간 쌍 비교 구현과 대조합니다.
+
+`check:package`는 배포용 tarball을 만들어 임시 프로젝트에 설치하고, CJS·ESM 로딩과 TypeScript 타입 선언을 검사합니다. 패키징할 때 `dist`를 자동으로 빌드하며, 배포할 때는 타입 검사와 테스트도 먼저 실행합니다.

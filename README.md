@@ -83,7 +83,7 @@ O(n log n), using O(n) space. Later connected-group queries reuse that result:
 `findConnectedIntervals` scans up to O(n) members, and `getIntervalGroups` takes
 O(n) to copy the output. No pairwise overlap graph is stored.
 
-## Changes from 0.0.3
+## Changes in 0.1.0
 
 - Invalid bounds and mixed endpoint types now throw.
 - Duplicate constructor IDs now throw instead of overwriting earlier entries.
@@ -91,13 +91,20 @@ O(n) to copy the output. No pairwise overlap graph is stored.
 - Numeric and date range-query bounds are checked against the collection type.
 - `findOverlappingIntervals` still includes indirect connections and the interval itself.
 
+See [the changelog](./CHANGELOG.md) for the release notes.
+
 ## Development
 
 ```sh
 npm ci
 npm run check
+npm run check:package
 ```
 
 The checks run TypeScript validation (including API type assertions), Jest, and
 CJS/ESM/declaration builds. Seeded mutation tests compare numeric and Date
 collections with a separate pairwise connectivity model.
+
+`check:package` creates a tarball, installs it in a temporary project, and checks
+CJS/ESM loading and TypeScript declarations. Packing builds `dist` automatically;
+publishing also runs the type checks and tests first.
