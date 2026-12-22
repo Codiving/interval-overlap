@@ -4,13 +4,11 @@ export type Interval<T extends Date | number = number, Extra = {}> = {
   id: string;
 } & Extra;
 
-interface Graph {
-  [key: string]: string[];
-}
+type Graph = Map<string, Set<string>>;
 
 export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
   private intervals: Map<string, Interval<T, Extra>> = new Map();
-  private graph: Graph = {};
+  private graph: Graph = new Map();
 
   constructor(initialIntervals: Interval<T, Extra>[]) {
     initialIntervals.forEach((interval) => this.addOrUpdateInterval(interval));
@@ -34,13 +32,13 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
   }
 
   private updateGraph(): void {
-    const newGraph: Graph = {};
+    const newGraph: Graph = new Map();
 
     for (const interval of this.intervals.values()) {
-      newGraph[interval.id] = [];
+      newGraph.set(interval.id, new Set());
       for (const other of this.intervals.values()) {
         if (interval.id !== other.id && this.isOverlapping(interval, other)) {
-          newGraph[interval.id].push(other.id);
+          newGraph.get(interval.id)!.add(other.id);
         }
       }
     }
@@ -91,7 +89,7 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
         }
 
         result.add(interval);
-        for (const neighbor of this.graph[current]) {
+        for (const neighbor of this.graph.get(current)!) {
           if (!visited.has(neighbor)) {
             visited.add(neighbor);
             queue.push(neighbor);
@@ -115,14 +113,14 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
       end,
       id: "temp",
     } as Interval<T, Extra>;
-    const tempGraph: Graph = {};
+    const tempGraph: Graph = new Map();
 
     for (const interval of this.intervals.values()) {
       if (this.isOverlapping(interval, tempInterval)) {
-        tempGraph[interval.id] = [];
+        tempGraph.set(interval.id, new Set());
         for (const other of this.intervals.values()) {
           if (interval.id !== other.id && this.isOverlapping(interval, other)) {
-            tempGraph[interval.id].push(other.id);
+            tempGraph.get(interval.id)!.add(other.id);
           }
         }
       }
@@ -132,21 +130,21 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
     const visited: Set<string> = new Set();
     const result: Set<Interval<T, Extra>> = new Set();
 
-    for (const intervalId in tempGraph) {
+    for (const intervalId of tempGraph.keys()) {
       queue.push(intervalId);
       visited.add(intervalId);
     }
 
     while (queue.length > 0) {
       const current = queue.shift();
-      if (current !== undefined && tempGraph[current]) {
+      if (current !== undefined && tempGraph.get(current)) {
         const interval = this.intervals.get(current);
         if (!interval) {
           throw Error(`Interval with id "${current}" does not exist.`);
         }
 
         result.add(interval);
-        for (const neighbor of tempGraph[current]) {
+        for (const neighbor of tempGraph.get(current)!) {
           if (!visited.has(neighbor)) {
             visited.add(neighbor);
             queue.push(neighbor);
@@ -165,7 +163,7 @@ export class IntervalOverlap<T extends Date | number = number, Extra = {}> {
     while (queue.length > 0) {
       const current = queue.shift();
       if (current !== undefined) {
-        for (const neighbor of this.graph[current]) {
+        for (const neighbor of this.graph.get(current)!) {
           if (!visited.has(neighbor)) {
             visited.add(neighbor);
             queue.push(neighbor);
